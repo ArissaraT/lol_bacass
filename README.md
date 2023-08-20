@@ -1,5 +1,6 @@
-# ![nf-core/bacass](docs/images/silol_logo.png)
+# ![lol_bacass](docs/images/silol_logo.png)
 
+## lol_bacass (Bacterial Whole-genome Analysis) pipeline
 
 ## Introduction
 
