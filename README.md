@@ -199,6 +199,8 @@ lol_bacass developed by [Piroon Jenjaroenpun /Man](https://gitlab.com/piroonj) w
 If you use lol_bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.8267272](https://doi.org/10.5281/zenodo.8267272)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.8267272.svg)](https://doi.org/10.5281/zenodo.8267272)
 
+> Jenjaroenpun, Piroon. (2023). lol_bacass: Nextflow's Solution for Comprehensive WGS & AMR Analysis (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.8267272
+
 If you use  nf-core/bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.2669428](https://doi.org/10.5281/zenodo.2669428)
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
