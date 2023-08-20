@@ -1,92 +1,201 @@
-# lol_bacass
+# ![nf-core/bacass](docs/images/silol_logo.png)
 
 
+## Introduction
 
-## Getting started
+**lol_bacass** pipeline is a revamped bioinformatics tool that is derived from the **nf-core/bacass** standard procedure for efficient bacterial assembly and annotation. It's capable of assembling short, long, or a hybrid of both short and long reads with Unicycler or Flye.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Developed using Nextflow, this pipeline offers a versatile tool for executing tasks across varied computing environments with exceptional portability. With the integration of Docker/Apptainer containers, the setup becomes straightforward and ensures consistent results. In its Nextflow DSL2 design, "lol_bacass" employs individual containers for each process. This strategy not only simplifies maintenance but also eases the software update process. Whenever feasible, these individual processes are modified from and integrated through nf-core/modules. 
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Pipeline summary
 
-## Add your files
+### Short Read Assembly
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+This pipeline is designed to handle the assembly of next-generation bacterial sequencing reads. It starts by refining the quality of reads using [Fastp](https://github.com/OpenGene/fastp) and then undertakes a basic quality check of the sequences with [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/). The actual assembly of the reads is managed by [Unicycler](https://github.com/rrwick/Unicycler). To ensure the sample's purity, potential contaminations are screened using [Kraken2](https://ccb.jhu.edu/software/kraken2/).
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/silol_public/lol_bacass.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+### Long Read Assembly
 
-- [ ] [Set up project integrations](https://gitlab.com/silol_public/lol_bacass/-/settings/integrations)
+For individuals working exclusively with Nanopore data, this pipeline refines the quality of data with [Filtlong](https://github.com/rrwick/Filtlong) and trims barcodes and adapter within the data with [PoreChop](https://github.com/rrwick/Porechop). A fundamental sequence quality evaluation use tools like [NanoPlot](https://github.com/wdecoster/NanoPlot). For the assembly of long reads, the pipeline offers options like [Unicycler](https://github.com/rrwick/Unicycler) and [Flye](https://github.com/fenderglass/Flye). For further refinement of long-read assemblies, users can polish the assembled genome using [Medaka](https://github.com/nanoporetech/medaka).
 
-## Collaborate with your team
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Hybrid Assembly
 
-## Test and Deploy
+For users inputting both short-read and long-read (Nanopore) data, the pipeline offers multiple assembly approaches. With [Unicycler](https://github.com/rrwick/Unicycler), it takes advantage of a hybrid assembly method that merges insights from both types of reads. Alternatively, the pipeline can employ [Flye](https://github.com/fenderglass/Flye) for assembly, followed by multiple rounds of polishing ([Medaka](https://github.com/nanoporetech/medaka), [Polypolish](https://github.com/rrwick/Polypolish), and [Polca](https://github.com/alekseyzimin/masurca)) to refine the results. 
 
-Use the built-in continuous integration in GitLab.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Assembly QC and annotation
 
-***
+In every assembly scenario chosen, it's imperative to gauge the quality and integrity of the results. To this end, tools like [QUAST](http://bioinf.spbau.ru/quast) and [Bandage](https://rrwick.github.io/Bandage) are employed. [QUAST](http://bioinf.spbau.ru/quast) offers detailed reports on assembly metrics such as contig sizes, sequencing depth, and potential misassemblies, while [Bandage](https://rrwick.github.io/Bandage) provides a visual representation, allowing users to explore the assembled sequences graphically.
 
-# Editing this README
+Once the assembly's quality is assured, annotation becomes the next critical step. Annotation is the process of identifying and mapping regions of the genome that encode genes, as well as other features. Here, users have the choice between [Prokka](https://github.com/tseemann/prokka) and [Dfast](https://github.com/nigyta/dfast_core). 
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+The pipeline can provides more annotations when specific databases are provided. 
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Assuring the quality of the assembled genomes involves more than just measuring their accuracy. It's also essential to ensure that the data isn't contaminated and that the genome is as complete as possible. [CheckM](https://github.com/Ecogenomics/CheckM) offers insights into these aspects by providing metrics on contamination levels and the completeness of the assemblies.
 
-## Name
-Choose a self-explaining name for your project.
+For detailed insights into the bacterial genome's components, [MOB-suite](https://github.com/phac-nml/mob-suite) can differentiate and predict whether specific contigs belong to chromosomes or plasmids, which is crucial for understanding bacterial behavior and antibiotic resistance.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Taxonomy is the classification of living organisms based on their evolutionary relationships. [GTDB-Tk](https://github.com/Ecogenomics/GTDBTk) aids in the taxonomic classification of bacterial sequences. In a more specific manner, [MLST](https://github.com/tseemann/mlst) is employed to identify bacterial subspecies by comparing specific gene sequences against the [PubMLST](https://pubmlst.org/) database.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+In the realm of healthcare and disease control, understanding antibiotic resistance is paramount. The pipeline predicts antimicrobial resistance genes using [RGI](https://github.com/arpcard/rgi) in collaboration with the CARD database. Additionally, [AMRFinderPlus](https://github.com/ncbi/amr) provides another layer of depth in predicting resistance genes and their potential implications.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Quick Start
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+1. Install [`Nextflow`](https://www.nextflow.io/docs/latest/getstarted.html#installation) (`>=23.0.0`)
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+2. Install any of [`Docker`](https://docs.docker.com/engine/installation/), [`Apptainer`](https://www.sylabs.io/guides/3.0/user-guide/), [`Singularity`](https://apptainer.org/docs/user/main/quick_start.html#quick-installation) for full pipeline reproducibility _(please only use [`Conda`](https://conda.io/miniconda.html) as a last resort; see [docs](https://nf-co.re/usage/configuration#basic-configuration-profiles))_
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+3. Download the pipeline and test it on a minimal dataset with a single command:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+    - To test pipeline of Flye with long-read data only
+        ```bash
+        nextflow run nf-core/bacass -profile test,<docker/apptainer/singularity>
+        ```
+        or
+        ```bash
+        nextflow run nf-core/bacass -profile test_flye_long,<docker/apptainer/singularity>
+        ```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+        > * If you are using `singularity` or `apptainer` then the pipeline will auto-detect this and attempt to download the Singularity images directly as opposed to performing a conversion from Docker images. It is an good idea to set the [`NXF_SINGULARITY_CACHEDIR`](https://www.nextflow.io/docs/latest/singularity.html?#singularity-docker-hub) or [`NXF_APPTAINER_CACHEDIR`](https://www.nextflow.io/docs/latest/container.html#id30) as Nextflow options to be able to store and re-use the images from a central location for future pipeline runs.
+        > * If you are using `conda`, it is highly recommended to use the [`NXF_CONDA_CACHEDIR` or `conda.cacheDir`](https://www.nextflow.io/docs/latest/conda.html) settings to store the environments in a central location for future pipeline runs.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+    - To test pipeline of Flye with hybrid between short-read and long-read data
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+        ```bash
+        nextflow run nf-core/bacass -profile test_flye_hybrid,<docker/apptainer/singularity>
+        ```
+    - To test pipeline of Unicycler with short-read data only
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+        ```bash
+        nextflow run nf-core/bacass -profile test_unicycler_short,<docker/apptainer/singularity>
+        ```
+    - To test pipeline of Unicycler with long-read data only
 
-## License
-For open source projects, say how it is licensed.
+        ```bash
+        nextflow run nf-core/bacass -profile test_unicycler_long,<docker/apptainer/singularity>
+        ```
+    - To test pipeline of Unicycler with hybrid between short-read and long-read data
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+        ```bash
+        nextflow run nf-core/bacass -profile test_unicycler_hybrid,<docker/apptainer/singularity>
+        ```
+
+4. Start running your own analysis!
+
+    - To test pipeline of Flye with long-read data only
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler flye --assembly_type long 
+        ```
+        
+    - To test pipeline of Flye with hybrid between short-read and long-read data
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        --input samplesheet.csv --assembler flye --assembly_type hybrid 
+        ```
+    - To test pipeline of Unicycler with short-read data only
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type short
+        ```
+    - To test pipeline of Unicycler with long-read data only
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type long
+        ```
+    - To test pipeline of Unicycler with hybrid between short-read and long-read data
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type hybrid
+        ```
+5. Running your own analysis with more annotations.
+
+    -  Provide [Kraken2](https://benlangmead.github.io/aws-indexes/k2) database and to run the pipeline
+
+        Create [Kraken2](https://benlangmead.github.io/aws-indexes/k2) database
+        ```bash
+        mkdir db_tmp
+        tar -xzf k2_standard_8gb_20210517.tar.gz -C db_tmp
+        mkdir kraken2_db
+        mv `find db_tmp/ -name "*.k2d"` kraken2_db/
+        ```
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
+          --kraken2db kraken2_db
+        ```
+    -  Provide [GTDB](https://gtdb.ecogenomic.org/downloads) database and to run the pipeline
+
+        Create [GTDB](https://gtdb.ecogenomic.org/downloads) database
+        ```bash
+        mkdir gtdb_db
+        tar -xzf gtdbtk_r214_data.tar.gz --strip-components=1 -C gtdb_db
+        export GTDBTK_DATA_PATH=$PWD/gtdb_db
+        ```
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
+          --gtdb_db gtdb_db
+        ```
+    -  Provide [CheckM](https://github.com/Ecogenomics/CheckM/wiki/Installation#required-reference-data) database and to run the pipeline
+
+        Create [CheckM](https://github.com/Ecogenomics/CheckM/wiki/Installation#required-reference-data) database
+        ```bash
+        mkdir checkm_db
+        tar -xzf checkm_data_2015_01_16.tar.gz -C checkm_db
+        ```
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
+          --checkm_db checkm_db
+        ```
+    -  Provide [CARD](https://card.mcmaster.ca/download) database and to run the pipeline
+
+        Create [CARD](https://card.mcmaster.ca/download) database
+        ```bash
+        wget https://card.mcmaster.ca/latest/data
+        mkdir -p rgi_db
+        tar -xvf data -C rgi_db
+        ```
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
+          --rgi_db rgi_db
+        ```
+    -  Provide [AMRFinderPlus](https://github.com/ncbi/amr/wiki/Upgrading#database-updates) database and to run the pipeline
+
+        Create [AMRFinderPlus](https://github.com/ncbi/amr/wiki/Upgrading#database-updates) database
+        ```bash
+        mkdir amrfinderdb
+        amrfinder_update -d amrfinderdb
+        ```
+
+        ```bash
+        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+          --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
+          --amrfinderdb amrfinderdb
+        ```
+## Documentation
+
+The **lol_bacass** pipeline utilizes the [samplesheet](https://nf-co.re/bacass/usage) format from the nf-core/bacass pipeline, and much of the [output](https://nf-co.re/bacass/output) overlaps between the two.
+
+## Credits
+
+lol_bacass developed by [Piroon Jenjaroenpun /Man](https://gitlab.com/piroonj) was a modified version of nf-core/bacass, which was initiated by [Andreas Wilm](https://github.com/andreas-wilm), originally written by [Alex Peltzer](https://github.com/apeltzer) (DSL1) and rewritten by [Daniel Straub](https://github.com/d4straub) (DSL2).
+
+## Citations
+If you use lol_bacass for your analysis, please cite it using the following doi: []()
+
+If you use  nf-core/bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.2669428](https://doi.org/10.5281/zenodo.2669428)
+
+An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
+

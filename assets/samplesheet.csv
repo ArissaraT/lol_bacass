@@ -1,0 +1,2 @@
+ID	R1	R2	LongFastQ	Fast5	GenomeSize
+TEST_WGS	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/test_data.illm_R1.fq.gz	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/test_data.illm_R2.fq.gz	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/test_data.ont.fastq.gz	NA	NA
