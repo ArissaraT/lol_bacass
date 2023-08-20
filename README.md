@@ -1,6 +1,8 @@
 # ![lol_bacass](docs/images/silol_logo.png)
 
 ## lol_bacass (Bacterial Whole-genome Analysis) pipeline
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.8267272.svg)](https://doi.org/10.5281/zenodo.8267272)
+
 
 ## Introduction
 
