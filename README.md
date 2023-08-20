@@ -196,7 +196,8 @@ The **lol_bacass** pipeline utilizes the [samplesheet](https://nf-co.re/bacass/u
 lol_bacass developed by [Piroon Jenjaroenpun /Man](https://gitlab.com/piroonj) was a modified version of nf-core/bacass, which was initiated by [Andreas Wilm](https://github.com/andreas-wilm), originally written by [Alex Peltzer](https://github.com/apeltzer) (DSL1) and rewritten by [Daniel Straub](https://github.com/d4straub) (DSL2).
 
 ## Citations
-If you use lol_bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.8267272](https://doi.org/10.5281/zenodo.8267272)[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.8267272.svg)](https://doi.org/10.5281/zenodo.8267272)
+If you use lol_bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.8267272](https://doi.org/10.5281/zenodo.8267272)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.8267272.svg)](https://doi.org/10.5281/zenodo.8267272)
 
 If you use  nf-core/bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.2669428](https://doi.org/10.5281/zenodo.2669428)
 
