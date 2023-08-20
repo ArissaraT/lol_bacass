@@ -10,7 +10,7 @@ class WorkflowMain {
     public static String citation(workflow) {
         return "If you use ${workflow.manifest.name} for your analysis please cite:\n\n" +
             "* The pipeline\n" +
-            "  https://doi.org/10.5281/zenodo.2669428\n\n"
+            "  https://doi.org/10.5281/zenodo.8267272\n\n"
     }
 
     //
