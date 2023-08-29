@@ -6,7 +6,7 @@
 
 ## Introduction
 
-**lol_bacass** pipeline is a revamped bioinformatics tool that is derived from the **nf-core/bacass** standard procedure for efficient bacterial assembly and annotation. It's capable of assembling short, long, or a hybrid of both short and long reads with Unicycler or Flye.
+**lol_bacass** pipeline is a revamped bioinformatics tool that is derived from the **lol_bacass** standard procedure for efficient bacterial assembly and annotation. It's capable of assembling short, long, or a hybrid of both short and long reads with Unicycler or Flye.
 
 Developed using Nextflow, this pipeline offers a versatile tool for executing tasks across varied computing environments with exceptional portability. With the integration of Docker/Apptainer containers, the setup becomes straightforward and ensures consistent results. In its Nextflow DSL2 design, "lol_bacass" employs individual containers for each process. This strategy not only simplifies maintenance but also eases the software update process. Whenever feasible, these individual processes are modified from and integrated through nf-core/modules. 
 
@@ -53,11 +53,11 @@ In the realm of healthcare and disease control, understanding antibiotic resista
 
     - To test pipeline of Flye with long-read data only
         ```bash
-        nextflow run nf-core/bacass -profile test,<docker/apptainer/singularity>
+        nextflow run lol_bacass -profile test,<docker/apptainer/singularity>
         ```
         or
         ```bash
-        nextflow run nf-core/bacass -profile test_flye_long,<docker/apptainer/singularity>
+        nextflow run lol_bacass -profile test_flye_long,<docker/apptainer/singularity>
         ```
 
         > * If you are using `singularity` or `apptainer` then the pipeline will auto-detect this and attempt to download the Singularity images directly as opposed to performing a conversion from Docker images. It is an good idea to set the [`NXF_SINGULARITY_CACHEDIR`](https://www.nextflow.io/docs/latest/singularity.html?#singularity-docker-hub) or [`NXF_APPTAINER_CACHEDIR`](https://www.nextflow.io/docs/latest/container.html#id30) as Nextflow options to be able to store and re-use the images from a central location for future pipeline runs.
@@ -66,54 +66,54 @@ In the realm of healthcare and disease control, understanding antibiotic resista
     - To test pipeline of Flye with hybrid between short-read and long-read data
 
         ```bash
-        nextflow run nf-core/bacass -profile test_flye_hybrid,<docker/apptainer/singularity>
+        nextflow run lol_bacass -profile test_flye_hybrid,<docker/apptainer/singularity>
         ```
     - To test pipeline of Unicycler with short-read data only
 
         ```bash
-        nextflow run nf-core/bacass -profile test_unicycler_short,<docker/apptainer/singularity>
+        nextflow run lol_bacass -profile test_unicycler_short,<docker/apptainer/singularity>
         ```
     - To test pipeline of Unicycler with long-read data only
 
         ```bash
-        nextflow run nf-core/bacass -profile test_unicycler_long,<docker/apptainer/singularity>
+        nextflow run lol_bacass -profile test_unicycler_long,<docker/apptainer/singularity>
         ```
     - To test pipeline of Unicycler with hybrid between short-read and long-read data
 
         ```bash
-        nextflow run nf-core/bacass -profile test_unicycler_hybrid,<docker/apptainer/singularity>
+        nextflow run lol_bacass -profile test_unicycler_hybrid,<docker/apptainer/singularity>
         ```
 
 4. Start running your own analysis!
 
     - To test pipeline of Flye with long-read data only
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler flye --assembly_type long 
         ```
         
     - To test pipeline of Flye with hybrid between short-read and long-read data
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
         --input samplesheet.csv --assembler flye --assembly_type hybrid 
         ```
     - To test pipeline of Unicycler with short-read data only
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type short
         ```
     - To test pipeline of Unicycler with long-read data only
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type long
         ```
     - To test pipeline of Unicycler with hybrid between short-read and long-read data
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type hybrid
         ```
 5. Running your own analysis with more annotations.
@@ -129,7 +129,7 @@ In the realm of healthcare and disease control, understanding antibiotic resista
         ```
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
           --kraken2db kraken2_db
         ```
@@ -143,7 +143,7 @@ In the realm of healthcare and disease control, understanding antibiotic resista
         ```
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
           --gtdb_db gtdb_db
         ```
@@ -156,7 +156,7 @@ In the realm of healthcare and disease control, understanding antibiotic resista
         ```
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
           --checkm_db checkm_db
         ```
@@ -170,7 +170,7 @@ In the realm of healthcare and disease control, understanding antibiotic resista
         ```
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
           --rgi_db rgi_db
         ```
@@ -183,17 +183,17 @@ In the realm of healthcare and disease control, understanding antibiotic resista
         ```
 
         ```bash
-        nextflow run nf-core/bacass -profile <docker/apptainer/singularity> \
+        nextflow run lol_bacass -profile <docker/apptainer/singularity> \
           --input samplesheet.csv --assembler unicycler --assembly_type hybrid \
           --amrfinderdb amrfinderdb
         ```
 ## Documentation
 
-The **lol_bacass** pipeline utilizes the [samplesheet](https://nf-co.re/bacass/usage) format from the nf-core/bacass pipeline, and much of the [output](https://nf-co.re/bacass/output) overlaps between the two.
+The **lol_bacass** pipeline utilizes the [samplesheet](https://nf-co.re/bacass/usage) format from the lol_bacass pipeline, and much of the [output](https://nf-co.re/bacass/output) overlaps between the two.
 
 ## Credits
 
-lol_bacass developed by [Piroon Jenjaroenpun /Man](https://gitlab.com/piroonj) was a modified version of nf-core/bacass, which was initiated by [Andreas Wilm](https://github.com/andreas-wilm), originally written by [Alex Peltzer](https://github.com/apeltzer) (DSL1) and rewritten by [Daniel Straub](https://github.com/d4straub) (DSL2).
+lol_bacass developed by [Piroon Jenjaroenpun /Man](https://gitlab.com/piroonj) was a modified version of lol_bacass, which was initiated by [Andreas Wilm](https://github.com/andreas-wilm), originally written by [Alex Peltzer](https://github.com/apeltzer) (DSL1) and rewritten by [Daniel Straub](https://github.com/d4straub) (DSL2).
 
 ## Citations
 If you use lol_bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.8267272](https://doi.org/10.5281/zenodo.8267272)
@@ -201,7 +201,7 @@ If you use lol_bacass for your analysis, please cite it using the following doi:
 
 > Jenjaroenpun, Piroon. (2023). lol_bacass: Nextflow's Solution for Comprehensive WGS & AMR Analysis (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.8267272
 
-If you use  nf-core/bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.2669428](https://doi.org/10.5281/zenodo.2669428)
+If you use  lol_bacass for your analysis, please cite it using the following doi: [10.5281/zenodo.2669428](https://doi.org/10.5281/zenodo.2669428)
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 
