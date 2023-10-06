@@ -8,6 +8,8 @@ process CHECKM_LINEAGEWF {
     tag "$meta.id"
     label 'process_medium'
     label 'process_high'
+    maxForks 4
+    maxRetries 5
     
     publishDir "${params.outdir}",
         mode: params.publish_dir_mode,
