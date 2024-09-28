@@ -350,25 +350,49 @@ workflow BACASS {
     // MODULE: Medaka, polishes assembly - should take either miniasm, canu, flye or unicycler consensus sequence
     //
     if ( !params.skip_polish && params.assembler == 'flye' && params.assembly_type == 'long'  && params.polish_method == 'medaka' ) {
-        MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
+        // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
 
         ch_assembly
             .join( ch_for_assembly )
             .set { ch_for_medaka }
         
-        MEDAKA ( ch_for_medaka.dump(tag: 'into_medaka'), MEDAKA_MODEL_CONSENSUS.out.consensus )
+        if( params.consensus_model != ''){
+            MEDAKA ( 
+                ch_for_medaka.dump(tag: 'into_medaka'), 
+                file(params.consensus_model)
+            )
+        }else{
+            // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
+            MEDAKA ( 
+                ch_for_medaka.dump(tag: 'into_medaka'), 
+                params.basecaller_cfg 
+            )
+        }
+
         ch_polished = ch_polished.mix( MEDAKA.out.polished.dump(tag: 'medaka') )
 
         ch_software_versions = ch_software_versions.mix(MEDAKA.out.version.first().ifEmpty(null))
     } else if ( !params.skip_polish && params.assembler == 'flye' && params.assembly_type == 'hybrid'  && params.polish_method == 'medaka' ) {
         
-        MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
+        // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
 
         ch_assembly
             .join( ch_for_assembly )
             .set { ch_for_medaka }
         
-        MEDAKA ( ch_for_medaka.dump(tag: 'into_medaka'), MEDAKA_MODEL_CONSENSUS.out.consensus )
+        if( params.consensus_model != ''){
+            MEDAKA ( 
+                ch_for_medaka.dump(tag: 'into_medaka'), 
+                file(params.consensus_model)
+            )
+        }else{
+            // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
+            MEDAKA ( 
+                ch_for_medaka.dump(tag: 'into_medaka'), 
+                params.basecaller_cfg 
+            )
+        }
+        
         ch_polished_1round = Channel.empty()
         BWAMEM_SAM (
             ch_polished_1round
@@ -390,7 +414,7 @@ workflow BACASS {
         ch_software_versions = ch_software_versions.mix(POLYPOLISH.out.version.first().ifEmpty(null))
         ch_software_versions = ch_software_versions.mix(POLCA.out.version.first().ifEmpty(null))
     } else if( !params.skip_polish && params.assembly_type == 'long' && params.polish_method == 'medaka' ){
-        MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
+        // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
 
         ch_assembly
             .join( ch_for_assembly )
@@ -402,10 +426,10 @@ workflow BACASS {
                 file(params.consensus_model)
             )
         }else{
-            MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
+            // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
             MEDAKA ( 
                 ch_for_medaka.dump(tag: 'into_medaka'), 
-                MEDAKA_MODEL_CONSENSUS.out.consensus 
+                params.basecaller_cfg 
             )
         }
 

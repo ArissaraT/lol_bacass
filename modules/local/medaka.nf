@@ -14,11 +14,11 @@ process MEDAKA {
         mode: params.publish_dir_mode,
         saveAs: { filename -> saveFiles(filename:filename, options:params.options, publish_dir:getSoftwareName(task.process), meta:meta, publish_by_meta:['id']) }
 
-    conda (params.enable_conda ? 'medaka:1.8.0' : null)
+    conda (params.enable_conda ? 'medaka:2.0.0' : null)
     if (workflow.containerEngine == 'singularity' && !params.singularity_pull_docker_container) {
-        container "https://depot.galaxyproject.org/singularity/medaka:1.8.0--py310hb7fe8e6_0"
+        container "https://depot.galaxyproject.org/singularity/medaka:2.0.0--py311hfd2b166_0"
     } else {
-        container "quay.io/biocontainers/medaka:1.8.0--py310hb7fe8e6_0"
+        container "quay.io/biocontainers/medaka:2.0.0--py311hfd2b166_0"
     }
 
     input:
