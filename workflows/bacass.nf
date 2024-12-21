@@ -116,7 +116,8 @@ include { AMRFINDERPLUS_DB_LOAD } from '../modules/local/amrfinderplus_db_prepar
 include { GET_SOFTWARE_VERSIONS2 } from '../modules/local/get_software_versions_2' addParams( options: modules['software_versions'] )
 include { GET_SOFTWARE_VERSIONS } from '../modules/local/get_software_versions'    addParams( options: [publish_files : ['tsv':'']] )
 include { FASTP                 } from '../modules/local/fastp'                    addParams( options: modules['fastp']             )
-include { NANOPLOT              } from '../modules/local/nanoplot'                 addParams( options: modules['nanoplot']          )
+//include { NANOPLOT              } from '../modules/local/nanoplot'                 addParams( options: modules['nanoplot']          )
+include { SEQKIT              } from '../modules/local/seqkit'                 addParams( options: modules['seqkit']          )
 include { PORECHOP              } from '../modules/local/porechop'                 addParams( options: modules['porechop']          )
 include { MULTIQC               } from '../modules/local/multiqc'                  addParams( options: multiqc_options              )
 include { FILTLONG              } from '../modules/local/filtlong'                 addParams( options: modules['filtlong']          )
@@ -226,10 +227,10 @@ workflow BACASS {
     //
     if ( params.assembly_type == 'hybrid' || params.assembly_type == 'long' ) {
 
-        NANOPLOT (
+        SEQKIT (
             INPUT_CHECK.out.longreads
         )
-        ch_software_versions = ch_software_versions.mix(NANOPLOT.out.version.first().ifEmpty(null))
+        ch_software_versions = ch_software_versions.mix(SEQKIT.out.version.first().ifEmpty(null))
 
  
         ch_for_filtlong = INPUT_CHECK.out.longreads
@@ -604,7 +605,7 @@ workflow BACASS {
     }
     if ( params.assembly_type == 'hybrid' || params.assembly_type == 'long' ) {
         ch_multiqc_out = ch_multiqc_out
-            .join(NANOPLOT.out.multiqc.map{ a,b -> [a, [b]]}.dump())
+            .join(SEQKIT.out.multiqc.map{ a,b -> [a, [b]]}.dump())
             .map { a,b,c -> [a, b + c]}
     }
 
