@@ -16,9 +16,9 @@ process UNICYCLER {
 
     conda (params.enable_conda ? 'bioconda::unicycler=0.4.8' : null)
     if (workflow.containerEngine == 'singularity' && !params.singularity_pull_docker_container) {
-        container "https://depot.galaxyproject.org/singularity/unicycler:0.4.8--py38h8162308_3"
+        container "https://depot.galaxyproject.org/singularity/unicycler:0.5.1--py311hc84137b_4"
     } else {
-        container "quay.io/biocontainers/unicycler:0.4.8--py38h8162308_3"
+        container "quay.io/biocontainers/unicycler:0.5.1--py311hc84137b_4"
     }
 
     input:

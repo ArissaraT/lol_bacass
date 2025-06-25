@@ -1,3 +1,3 @@
-ID	R1	R2	LongFastQ	Fast5	GenomeSize
-SIM1	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim1_R1.fq.gz	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim1_R2.fq.gz	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim1.ont.fastq.gz	NA	NA
-SIM2	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim2_R1.fq.gz	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim2_R2.fq.gz	https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim2.ont.fastq.gz	NA	NA
+ID,R1,R2,LongFastQ,Fast5,GenomeSize
+SIM1,https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim1_R1.fq.gz,https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim1_R2.fq.gz,https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim1.ont.fastq.gz,NA,NA
+SIM2,https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim2_R1.fq.gz,https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim2_R2.fq.gz,https://gitlab.com/silol_public/lol_bacass_testdata/raw/main/sim2.ont.fastq.gz,NA,NA
