@@ -79,6 +79,9 @@ if(params.amrfinderdb != ''){
 ch_multiqc_config        = file("$projectDir/assets/multiqc_config.yaml", checkIfExists: true)
 ch_multiqc_custom_config = params.multiqc_config ? Channel.fromPath(params.multiqc_config) : Channel.empty()
 
+// header file
+ch_metadata_header       = file("$projectDir/assets/pathogenwatch-metadata-header.txt", checkIfExists: true)
+
 /*
 ========================================================================================
     IMPORT LOCAL MODULES/SUBWORKFLOWS
@@ -160,6 +163,11 @@ include { MINIMAP2_ALIGN as MINIMAP2_CONSENSUS } from '../modules/local/minimap_
 include { MINIMAP2_ALIGN as MINIMAP2_POLISH    } from '../modules/local/minimap_align' addParams( options: modules['minimap_polish'])
 include { BWAMEM2_MEM    as BWA_DEPTH_ALIGN      } from '../modules/local/bwamem2'     addParams( options: modules['bwamem2'])
 include { MINIMAP2_BAM   as MINIMAP2_DEPTH_ALIGN    } from '../modules/local/minimap_bam' addParams( options: modules['minimap_align'])
+
+//
+// MODULE: Pathogen watch meta data
+//
+include { CREATE_PATHOGENWATCH_METADATA } from '../modules/local/create_pathogenwatch_metadata' addParams( options: modules['create_pathogenwatch_metadata'] )
 
 //
 // SUBWORKFLOW: Consisting of a mix of local and nf-core/modules
@@ -556,6 +564,17 @@ workflow BACASS {
         )
         ch_software_versions = ch_software_versions.mix(AMRFINDERPLUS_RUN.out.version.first().ifEmpty(null))
     }
+
+    //
+    // Create meta data for pathogen watch
+    //
+    ch_header = Channel.from(ch_metadata_header)
+
+    CREATE_PATHOGENWATCH_METADATA (
+        ch_polished,
+        ch_header.collect()
+    )
+    ch_software_versions = ch_software_versions.mix(CREATE_PATHOGENWATCH_METADATA.out.version.first().ifEmpty(null))
 
     //
     // MODULE: Pipeline reporting
