@@ -10,6 +10,7 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
+            "required": ["input"],
             "properties": {
                 "input": {
                     "type": "string",
@@ -23,8 +24,9 @@
                 },
                 "outdir": {
                     "type": "string",
+                    "format": "directory-path",
                     "description": "Path to the output directory where the results will be saved.",
-                    "default": "./results",
+                    "default": "output",
                     "fa_icon": "fas fa-folder-open"
                 },
                 "email": {
@@ -39,42 +41,48 @@
         "contamination_screening": {
             "title": "Contamination Screening",
             "type": "object",
-            "description": "",
+            "description": "Databases used in the pipeline.",
             "default": "",
             "fa_icon": "fas fa-box",
             "properties": {
                 "kraken2db": {
                     "type": "string",
+                    "format": "directory-path",
                     "fa_icon": "fab fa-gitkraken",
                     "help_text": "See [Kraken2 homepage](https://benlangmead.github.io/aws-indexes/k2) for download\nlinks. Minikraken2 8GB is a reasonable choice, since we run Kraken here mainly just to check for\nsample purity.",
                     "description": "Path to Kraken2 database."
                 },
                 "gtdb_db": {
                     "type": "string",
+                    "format": "directory-path",
                     "fa_icon": "fab fa-gitkraken",
                     "help_text": "See [GTDB-Tk homepage](https://ecogenomics.github.io/GTDBTk/installing/index.html#installing-gtdbtk-reference-data) for download\nlinks. GTDB-Tk requires ~84G of external data that needs to be downloaded and unarchived.",
                     "description": "Path to GTDB database."
                 },
                 "mobsuite_db": {
                     "type": "string",
+                    "format": "directory-path",
                     "fa_icon": "fab fa-gitkraken",
                     "help_text": "See [MOB-suite homepage](https://github.com/phac-nml/mob-suite) for download\nlinks. MOB-suite requires ~300M of external data that needs to be downloaded and unarchived.",
                     "description": "Path to GTDB database."
                 },
                 "checkm_db": {
                     "type": "string",
+                    "format": "directory-path",
                     "fa_icon": "fab fa-gitkraken",
                     "help_text": "See [CheckM Data homepage](https://github.com/Ecogenomics/CheckM/wiki/Installation) for download\nlinks. CheckM relies on a number of precalculated data files which can be downloaded.",
                     "description": "Path to CheckM database."
                 },
                 "rgi_db": {
                     "type": "string",
+                    "format": "directory-path",
                     "fa_icon": "fab fa-gitkraken",
                     "help_text": "See [CARD Data homepage](https://card.mcmaster.ca/download) for download\n",
                     "description": "Path to GTDB database."
                 },
                 "amrfinderdb": {
                     "type": "string",
+                    "format": "directory-path",
                     "fa_icon": "fab fa-gitkraken",
                     "help_text": "See [AMRFinder Database Updates homepage](https://github.com/ncbi/amr/wiki/Upgrading#database-updates) for download\n",
                     "description": "Path to AMRFinder database."
@@ -92,14 +100,16 @@
                     "type": "string",
                     "default": "unicycler",
                     "fa_icon": "fas fa-puzzle-piece",
-                    "description": "The assembler to use for assembly. Available options are `Unicycler`, `Flye`. The latter two are only available for long-read data, whereas Unicycler can be used for short or hybrid assembly projects."
+                    "description": "The assembler to use for assembly. Available options are `Unicycler`, `Flye`. The latter two are only available for long-read data, whereas Unicycler can be used for short or hybrid assembly projects.",
+                    "enum": ["unicycler", "flye"]
                 },
                 "assembly_type": {
                     "type": "string",
                     "default": "short",
                     "fa_icon": "fas fa-fingerprint",
                     "help_text": "This adjusts the type of assembly done with the input data and can be any of `long`, `short` or `hybrid`. Short & Hybrid assembly will always run Unicycler, whereas long-read assembly can be configured separately using the `--assembler` parameter.",
-                    "description": "Which type of assembly to perform."
+                    "description": "Which type of assembly to perform.",
+                    "enum": ["long", "short", "hybrid"]
                 },
                 "unicycler_args": {
                     "type": "string",
@@ -122,7 +132,7 @@
         "assembly_polishing": {
             "title": "Assembly Polishing",
             "type": "object",
-            "description": "",
+            "description": "Parameters for polishing",
             "default": "",
             "fa_icon": "fas fa-user-astronaut",
             "properties": {
@@ -132,34 +142,10 @@
                     "fa_icon": "fas fa-hotdog",
                     "description": "Which assembly polishing method to use.",
                     "help_text": "Can be used to define which polishing method is used by default for long reads. Default is `medaka`."
-                }
-            }
-        },
-        "annotation": {
-            "title": "Annotation",
-            "type": "object",
-            "description": "",
-            "default": "",
-            "fa_icon": "fas fa-align-left",
-            "properties": {
-                "annotation_tool": {
-                    "type": "string",
-                    "default": "prokka",
-                    "description": "The annotation method to annotate the final assembly. Default choice is `prokka`, but the `dfast` tool is also available. For the latter, make sure to create your specific config if you're not happy with the default one provided. See [#dfast_config](#dfastconfig) to find out how."
-                },
-                "prokka_args": {
-                    "type": "string",
-                    "description": "Extra arguments for prokka annotation tool.",
-                    "help_text": "This advanced option allows you to pass extra arguments to Prokka (e.g. `\" --rfam\"` or `\" --genus name\"`). For this to work you need to quote the arguments and add at least one space between the arguments. Example:\n\n```bash\n--prokka_args `--rfam --genus Escherichia Coli`\n```\n"
-                },
-                "dfast_config": {
-                    "type": "string",
-                    "default": "assets/test_config_dfast.py",
-                    "description": "Specifies a configuration file for the [DFAST](https://github.com/nigyta/dfast_core) annotation method.",
-                    "help_text": "This can be used instead of PROKKA if required to specify a specific config file for annotation. If you want to know how to create your config file, please refer to the [DFAST](https://github.com/nigyta/dfast_core) readme on how to create one.  The default config (`assets/test_config_dfast.py`) is just included for testing, so if you want to annotate using DFAST, you have to create a config!"
                 },
                 "consensus_model": {
                     "type": "string",
+                    "format": "file-path",
                     "default": "",
                     "description": "Specified basecaller model a .tar.gz/.hdf file from 'medaka train'",
                     "help_text": "Please download medaka model via 'medaka tools download_models --models <specified_consensus_model>'"
@@ -203,8 +189,35 @@
                         "r941_prom_hac_g507",
                         "r941_prom_sup_g507",
                         "r941_sup_plant_g610"
-                    ]
+                    ],
+                    "hidden" : true
                 }
+            }
+        },
+        "annotation": {
+            "title": "Annotation",
+            "type": "object",
+            "description": "Parameters for the genome annotation",
+            "default": "",
+            "fa_icon": "fas fa-align-left",
+            "properties": {
+                "annotation_tool": {
+                    "type": "string",
+                    "default": "prokka",
+                    "description": "The annotation method to annotate the final assembly. Default choice is `prokka`, but the `dfast` tool is also available. For the latter, make sure to create your specific config if you're not happy with the default one provided. See [#dfast_config](#dfastconfig) to find out how.",
+                    "enum": ["prokka", "dfast"] 
+                },
+                "prokka_args": {
+                    "type": "string",
+                    "description": "Extra arguments for prokka annotation tool.",
+                    "help_text": "This advanced option allows you to pass extra arguments to Prokka (e.g. `\" --rfam\"` or `\" --genus name\"`). For this to work you need to quote the arguments and add at least one space between the arguments. Example:\n\n```bash\n--prokka_args `--rfam --genus Escherichia Coli`\n```\n"
+                },
+                "dfast_config": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/test_config_dfast.py",
+                    "description": "Specifies a configuration file for the [DFAST](https://github.com/nigyta/dfast_core) annotation method.",
+                    "help_text": "This can be used instead of PROKKA if required to specify a specific config file for annotation. If you want to know how to create your config file, please refer to the [DFAST](https://github.com/nigyta/dfast_core) readme on how to create one.  The default config (`assets/test_config_dfast.py`) is just included for testing, so if you want to annotate using DFAST, you have to create a config!"
+                } 
             }
         },
         "skipping_options": {
@@ -227,7 +240,8 @@
                 "skip_pycoqc": {
                     "type": "boolean",
                     "fa_icon": "fas fa-forward",
-                    "description": "Skip running `PycoQC` on long read input."
+                    "description": "Skip running `PycoQC` on long read input.",
+                    "hidden": true
                 },
                 "skip_polish": {
                     "type": "boolean",
@@ -342,7 +356,7 @@
                     "description": "Maximum number of CPUs that can be requested for any single job.",
                     "default": 16,
                     "fa_icon": "fas fa-microchip",
-                    "hidden": true,
+                    "hidden": false,
                     "help_text": "Use to set an upper-limit for the CPU requirement for each process. Should be an integer e.g. `--max_cpus 1`"
                 },
                 "max_memory": {
@@ -351,7 +365,7 @@
                     "default": "128.GB",
                     "fa_icon": "fas fa-memory",
                     "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$",
-                    "hidden": true,
+                    "hidden": false,
                     "help_text": "Use to set an upper-limit for the memory requirement for each process. Should be a string in the format integer-unit e.g. `--max_memory '8.GB'`"
                 },
                 "max_time": {
@@ -360,7 +374,7 @@
                     "default": "240.h",
                     "fa_icon": "far fa-clock",
                     "pattern": "^(\\d+\\.?\\s*(s|m|h|day)\\s*)+$",
-                    "hidden": true,
+                    "hidden": false,
                     "help_text": "Use to set an upper-limit for the time requirement for each process. Should be a string in the format integer-unit e.g. `--max_time '2.h'`"
                 }
             }
@@ -397,7 +411,8 @@
                 "multiqc_title": {
                     "type": "string",
                     "description": "MultiQC report title. Printed as page header, used for filename if not otherwise specified.",
-                    "fa_icon": "fas fa-file-signature"
+                    "fa_icon": "fas fa-file-signature",
+                    "hidden": true
                 },
                 "email_on_fail": {
                     "type": "string",
