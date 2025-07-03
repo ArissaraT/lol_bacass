@@ -15,7 +15,7 @@ process CREATE_PATHOGENWATCH_METADATA {
     if (workflow.containerEngine == 'singularity' && !params.singularity_pull_docker_container) {
         container "https://depot.galaxyproject.org/singularity/ubuntu:20.04"
     } else {
-        container "quay.io/biocontainers/ubuntu:20.04"
+        container "quay.io/nf-core/ubuntu:20.04"
     }
 
     input:
