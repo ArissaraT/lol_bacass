@@ -16,6 +16,8 @@ for (param in checkPathParamList) { if (param) { file(param, checkIfExists: true
 // Check mandatory parameters
 if (params.input) { ch_input = file(params.input) } // else { exit 1, 'Input samplesheet not specified!' }
 
+// Create channel for medaka model if it is provied by user
+if (params.consensus_model) { ch_consensus_model = Channel.fromPath(file(params.consensus_model), checkIfExists: true) }
 /*
 ========================================================================================
     CHECKING DATABASES
@@ -391,7 +393,7 @@ workflow BACASS {
         if( params.consensus_model != ''){
             MEDAKA ( 
                 ch_for_medaka.dump(tag: 'into_medaka'), 
-                file(params.consensus_model)
+                ch_consensus_model.collect()
             )
         }else{
             // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
@@ -431,7 +433,7 @@ workflow BACASS {
         if( params.consensus_model != ''){
             MEDAKA ( 
                 ch_for_medaka.dump(tag: 'into_medaka'), 
-                file(params.consensus_model)
+                ch_consensus_model.collect()
             )
         }else{
             // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )

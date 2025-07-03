@@ -23,7 +23,7 @@ process MEDAKA {
 
     input:
     tuple val(meta), file(assembly), val(reads), file(longreads)
-    val consensus_model
+    path consensus_model
 
     output:
     tuple val(meta), path("*.medaka.polished.fasta"), emit: polished
