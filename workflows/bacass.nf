@@ -24,7 +24,13 @@ if (params.basecaller_cfg)  {
         ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_hac_v4.3.0_model_pt.tar.gz", checkIfExists: true))
     } else if ( params.basecaller_cfg == "r1041_e82_400bps_hac_v5.0.0" ) {
         ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_hac_v5.0.0_model_pt.tar.gz", checkIfExists: true))
-    }        
+    } else if ( params.basecaller_cfg == "r1041_e82_400bps_sup_v4.2.0" ) {
+        ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_sup_v4.2.0_model_pt.tar.gz", checkIfExists: true))
+    } else if ( params.basecaller_cfg == "r1041_e82_400bps_sup_v4.3.0" ) {
+        ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_sup_v4.3.0_model_pt.tar.gz", checkIfExists: true))
+    } else if ( params.basecaller_cfg == "r1041_e82_400bps_sup_v5.0.0" ) {
+        ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_sup_v5.0.0_model_pt.tar.gz", checkIfExists: true))
+    }      
 } else { 
     ch_basecaller_cfg = Channel.empty()
 }
