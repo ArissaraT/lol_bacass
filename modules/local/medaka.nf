@@ -22,23 +22,25 @@ process MEDAKA {
     }
 
     input:
-    tuple val(meta), file(assembly), val(reads), file(longreads)
-    path consensus_model
+    tuple val(meta), file(assembly), val(reads), file(longreads), file(basecaller_cfg), file(consensus_model)
 
     output:
     tuple val(meta), path("*.medaka.polished.fasta"), emit: polished
-    path  '*.version.txt'                        , emit: version
+    path  '*.version.txt'                           , emit: version
 
     script:
     def software    = getSoftwareName(task.process)
-    def prefix      = options.suffix ? "${meta.id}${options.suffix}" : "${meta.id}"
-
-    if(consensus_model == ""){
-        consensus_model_args = ""
-    }else{
+    def prefix      = options.suffix ? "${meta.id}${options.suffix}" : "${meta.id}" 
+    def consensus_model_args =  ""
+    // def download_model = basecaller_cfg ? "medaka tools download_models --models ${basecaller_cfg}": ""
+    if (basecaller_cfg) {
+        consensus_model_args = "-m $basecaller_cfg"
+    } else if (consensus_model) {
         consensus_model_args = "-m $consensus_model"
+    } 
+    if (basecaller_cfg && consensus_model) {
+        error "Two models are specified: $basecaller_cfg and $consensus_model, please specify one of them"
     }
-
     """
     medaka_consensus ${options.args} \
         -i ${longreads} \

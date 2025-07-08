@@ -17,7 +17,19 @@ for (param in checkPathParamList) { if (param) { file(param, checkIfExists: true
 if (params.input) { ch_input = file(params.input) } // else { exit 1, 'Input samplesheet not specified!' }
 
 // Create channel for medaka model if it is provied by user
-if (params.consensus_model) { ch_consensus_model = Channel.fromPath(file(params.consensus_model), checkIfExists: true) }
+if (params.basecaller_cfg)  { 
+    if ( params.basecaller_cfg == "r1041_e82_400bps_hac_v4.2.0" ) {
+        ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_hac_v4.2.0_model_pt.tar.gz", checkIfExists: true))
+    } else if ( params.basecaller_cfg == "r1041_e82_400bps_hac_v4.3.0" ) {
+        ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_hac_v4.3.0_model_pt.tar.gz", checkIfExists: true))
+    } else if ( params.basecaller_cfg == "r1041_e82_400bps_hac_v5.0.0" ) {
+        ch_basecaller_cfg  = Channel.fromPath(file("$projectDir/assets/medaka_model/r1041_e82_400bps_hac_v5.0.0_model_pt.tar.gz", checkIfExists: true))
+    }        
+} else { 
+    ch_basecaller_cfg = Channel.empty()
+}
+if (params.consensus_model) { ch_consensus_model = Channel.fromPath(file(params.consensus_model), checkIfExists: true) } else { ch_consensus_model = Channel.empty() }
+
 /*
 ========================================================================================
     CHECKING DATABASES
@@ -366,18 +378,15 @@ workflow BACASS {
             .join( ch_for_assembly )
             .set { ch_for_medaka }
         
-        if( params.consensus_model != ''){
-            MEDAKA ( 
-                ch_for_medaka.dump(tag: 'into_medaka'), 
-                file(params.consensus_model)
-            )
-        }else{
-            // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
-            MEDAKA ( 
-                ch_for_medaka.dump(tag: 'into_medaka'), 
-                params.basecaller_cfg 
-            )
-        }
+        ch_for_medaka
+            .dump(tag: 'into_medaka')
+            .combine(ch_basecaller_cfg.ifEmpty([[]]))
+            .combine(ch_consensus_model.ifEmpty([[]]))
+            .set { ch_input_medaka } 
+        
+        MEDAKA (
+            ch_input_medaka
+        )
 
         ch_polished = ch_polished.mix( MEDAKA.out.polished.dump(tag: 'medaka') )
 
@@ -390,18 +399,15 @@ workflow BACASS {
             .join( ch_for_assembly )
             .set { ch_for_medaka }
         
-        if( params.consensus_model != ''){
-            MEDAKA ( 
-                ch_for_medaka.dump(tag: 'into_medaka'), 
-                ch_consensus_model.collect()
-            )
-        }else{
-            // MEDAKA_MODEL_CONSENSUS( params.basecaller_cfg )
-            MEDAKA ( 
-                ch_for_medaka.dump(tag: 'into_medaka'), 
-                params.basecaller_cfg 
-            )
-        }
+        ch_for_medaka
+            .dump(tag: 'into_medaka')
+            .combine(ch_basecaller_cfg.ifEmpty([[]]))
+            .combine(ch_consensus_model.ifEmpty([[]]))
+            .set { ch_input_medaka } 
+        
+        MEDAKA (
+            ch_input_medaka
+        )   
         
         ch_polished_1round = Channel.empty()
         BWAMEM_SAM (
